@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "617056342850",
+    "project_id": "claritymind-test",
+    "storage_bucket": "claritymind-test.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:617056342850:android:b64c7cc7979e9f4ddeeedb",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAxCAzjL4J6klA4a0JC3_AyId8ccp2As0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
