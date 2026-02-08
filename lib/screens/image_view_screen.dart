@@ -22,28 +22,31 @@ class _ImageViewScreenState extends State<ImageViewScreen> {
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: () {
+              // ignore: deprecated_member_use
               Share.share(widget.imageUrl);
             },
           ),
           IconButton(
             icon: const Icon(Icons.delete),
             onPressed: () async {
+              final navigator = Navigator.of(context);
               final confirmDelete = await showDialog<bool>(
                 context: context,
-                builder: (BuildContext context) {
+                builder: (BuildContext dialogContext) {
                   return AlertDialog(
                     title: const Text('Delete Image'),
-                    content: const Text('Are you sure you want to delete this image?'),
+                    content: const Text(
+                        'Are you sure you want to delete this image?'),
                     actions: [
                       TextButton(
                         onPressed: () {
-                          Navigator.pop(context, false);
+                          Navigator.pop(dialogContext, false);
                         },
                         child: const Text('Cancel'),
                       ),
                       TextButton(
                         onPressed: () {
-                          Navigator.pop(context, true);
+                          Navigator.pop(dialogContext, true);
                         },
                         child: const Text('Delete'),
                       ),
@@ -52,10 +55,10 @@ class _ImageViewScreenState extends State<ImageViewScreen> {
                 },
               );
 
-              if (confirmDelete ?? false) {
+              if (confirmDelete == true) {
                 await storageService.deleteImage(widget.imageUrl);
                 if (!mounted) return;
-                Navigator.pop(context);
+                navigator.pop();
               }
             },
           ),
