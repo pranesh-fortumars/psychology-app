@@ -1,13 +1,27 @@
 
+import 'package:clarity_mind/screens/auth/login_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 import 'package:clarity_mind/screens/home/home_screen.dart';
 import 'package:clarity_mind/screens/therapists/therapists_screen.dart';
 import 'package:clarity_mind/screens/appointments/appointments_screen.dart';
 import 'package:clarity_mind/screens/profile/profile_screen.dart';
 
-void main() {
+import 'package:clarity_mind/screens/home/admin_home_screen.dart';
+import 'package:clarity_mind/screens/home/therapist_home_screen.dart';
+import 'package:clarity_mind/screens/home/user_home_screen.dart';
+
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const ClarityMindApp());
 }
 
@@ -50,10 +64,57 @@ class ClarityMindApp extends StatelessWidget {
     return MaterialApp(
       title: 'ClarityMind',
       theme: theme,
-      home: const MainScreen(),
+      home: const AuthWrapper(),
     );
   }
 }
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        if (snapshot.hasData) {
+          return FutureBuilder<DocumentSnapshot>(
+            future: FirebaseFirestore.instance.collection('users').doc(snapshot.data!.uid).get(),
+            builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot> snapshot) {
+              if (snapshot.hasError) {
+                return const Scaffold(body: Center(child: Text("Something went wrong")));
+              }
+
+              if (snapshot.connectionState == ConnectionState.done) {
+                Map<String, dynamic> data = snapshot.data!.data() as Map<String, dynamic>;
+                String role = data['role'];
+
+                if (role == 'admin') {
+                  return const AdminHomeScreen();
+                } else if (role == 'therapist') {
+                  return const TherapistHomeScreen();
+                } else {
+                  return const UserHomeScreen();
+                }
+              }
+
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            },
+          );
+        }
+        return const LoginScreen();
+      },
+    );
+  }
+}
+
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
