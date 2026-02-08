@@ -1,33 +1,51 @@
-# Project Blueprint
+
+# ClarityMind Blueprint
 
 ## Overview
 
-This project is a Flutter application called "ClarityMind". It allows users to create an account, log in, and upload images to a personal gallery. The application is built with Firebase for authentication and storage.
+ClarityMind is a mobile application that connects users with therapists, providing a calm and professional environment for managing mental well-being. The platform supports three user roles: Admin, Doctor/Therapist, and Patient, each with specific permissions and functionalities.
 
-## Features
+## Style, Design, and Features
 
-*   **Authentication**:
-    *   Users can sign up for a new account with an email and password.
-    *   Users can log in with their existing credentials.
-    *   Users can log out of the application.
-*   **Image Gallery**:
-    *   Authenticated users can upload images from their device's gallery.
-    *   Uploaded images are displayed in a responsive grid or list view.
-    *   Users can view images in a full-screen viewer.
-    *   Users can delete their uploaded images.
-    *   Users can share their images with other applications.
-    *   Users can set a profile picture.
-*   **UI**:
-    *   The application has a consistent theme with a background image.
-    *   The home screen displays a welcome message with the user's email.
-    *   The image gallery has a search bar to filter images.
-    *   The gallery view can be toggled between a grid view and a list view.
-    *   The application includes a pull-to-refresh feature to reload the image gallery.
+### UI and Design Mandate (Critical)
 
-## Error Fixes and Refactoring
+- **Aesthetics:** The UI will be calm, professional, and psychologically comforting.
+- **Color Palette:** A pale color style guide will be strictly followed, using only mild and soft color tones. Dark shades and red tones are prohibited across all UI elements.
 
-The following errors and warnings have been addressed:
+### User Roles and Access Control
 
-*   **`const_with_non_const`**: Resolved in `lib/screens/login_screen.dart` by removing the `const` keyword from the constructor.
-*   **`use_build_context_synchronously`**: This warning was present in `lib/screens/login_screen.dart`, `lib/screens/signup_screen.dart`, `lib/screens/home_screen.dart`, and `lib/screens/image_view_screen.dart`. It was resolved in all cases by capturing the `Navigator` or `BuildContext` before an asynchronous operation.
-*   **`share_plus` Package Errors**: The persistent and conflicting errors from the `share_plus` package in `lib/screens/image_view_screen.dart` were definitively resolved by reverting to the simpler, deprecated `Share.share()` method and using `// ignore: deprecated_member_use` to suppress the analyzer warning. This ensures the application is both functional and free of any analysis warnings.
+- **Admin:**
+    - Dedicated login.
+    - Exclusive authority to create Doctor/Therapist IDs.
+    - System configuration, user management, and platform oversight.
+- **Doctor/Therapist:**
+    - Dedicated login (ID created by Admin).
+    - Manage personal and public profiles.
+    - View patient reports and feedback.
+    - Conduct therapy sessions.
+- **Patient:**
+    - Self-registration and login.
+    - Schedule appointments.
+    - Coin recharge system.
+    - View personal session history (last 30 days).
+
+### Therapist Profile Module
+
+- **Public Profile:**
+    - Star Rating system.
+    - Feedback section for patient reviews.
+- **Private Profile:**
+    - Internal Report Generation for patient sessions.
+    - Suggestions section for professional recommendations.
+
+### Data Management and Security
+
+- **Patient History Retention Limit (DM-401):** Patient session history will be stored for a maximum of 30 days.
+- **Auto-Delete Feature (DM-402):** An automated process will permanently delete patient history data after the 30-day retention period.
+
+## Implementation Plan
+
+1.  **Update Theme:** I will first update the theme to match the pale color style guide.
+2.  **Implement User Roles:** I will then create the authentication and authorization flows for each user role.
+3.  **Build Therapist Profile:** Next, I will build the therapist profile module with all the specified features.
+4.  **Implement Data Management:** Finally, I will implement the data retention and auto-delete features.
