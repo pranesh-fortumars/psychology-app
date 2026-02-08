@@ -27,8 +27,8 @@ class _ImageViewScreenState extends State<ImageViewScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.delete),
-            onPressed: () {
-              showDialog(
+            onPressed: () async {
+              final confirmDelete = await showDialog<bool>(
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
@@ -37,17 +37,13 @@ class _ImageViewScreenState extends State<ImageViewScreen> {
                     actions: [
                       TextButton(
                         onPressed: () {
-                          Navigator.pop(context);
+                          Navigator.pop(context, false);
                         },
                         child: const Text('Cancel'),
                       ),
                       TextButton(
-                        onPressed: () async {
-                          await storageService.deleteImage(widget.imageUrl);
-                          if (mounted) {
-                            Navigator.pop(context);
-                            Navigator.pop(context);
-                          }
+                        onPressed: () {
+                          Navigator.pop(context, true);
                         },
                         child: const Text('Delete'),
                       ),
@@ -55,6 +51,12 @@ class _ImageViewScreenState extends State<ImageViewScreen> {
                   );
                 },
               );
+
+              if (confirmDelete ?? false) {
+                await storageService.deleteImage(widget.imageUrl);
+                if (!mounted) return;
+                Navigator.pop(context);
+              }
             },
           ),
         ],

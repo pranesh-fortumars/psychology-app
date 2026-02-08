@@ -21,13 +21,26 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _userEmail;
   bool _isGridView = true;
   String _searchQuery = '';
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadImages();
-    _loadProfilePicture();
-    _loadUserEmail();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() {
+      _isLoading = true;
+    });
+    await _loadImages();
+    await _loadProfilePicture();
+    await _loadUserEmail();
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _loadImages() async {
@@ -98,13 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
+              final navigator = Navigator.of(context);
               await _authService.signOut();
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => LoginScreen()),
-                );
-              }
+              if (!mounted) return;
+              navigator.pushReplacement(
+                MaterialPageRoute(builder: (context) => LoginScreen()),
+              );
             },
           ),
         ],
@@ -125,7 +137,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 radius: 50,
                 backgroundImage: _profilePictureUrl != null
                     ? NetworkImage(_profilePictureUrl!)
-                    : const AssetImage('assets/images/profile_placeholder.png') as ImageProvider,
+                    : const AssetImage('assets/images/profile_placeholder.png')
+                        as ImageProvider,
               ),
             ),
             const SizedBox(height: 10),
@@ -168,76 +181,75 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Expanded(
-              child: _isGridView
-                  ? GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 4,
-                        mainAxisSpacing: 4,
-                      ),
-                      itemCount: filteredImageUrls.length,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ImageViewScreen(imageUrl: filteredImageUrls[index]),
+              child: RefreshIndicator(
+                onRefresh: _loadData,
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _isGridView
+                        ? LayoutBuilder(builder: (context, constraints) {
+                            int crossAxisCount = (constraints.maxWidth / 150).floor();
+                            return GridView.builder(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount > 0 ? crossAxisCount : 1,
+                                crossAxisSpacing: 4,
+                                mainAxisSpacing: 4,
                               ),
+                              itemCount: filteredImageUrls.length,
+                              itemBuilder: (context, index) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ImageViewScreen(
+                                            imageUrl: filteredImageUrls[index]),
+                                      ),
+                                    );
+                                  },
+                                  child: Card(
+                                    elevation: 4,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        filteredImageUrls[index],
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             );
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withAlpha(128),
-                                  spreadRadius: 2,
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 3),
+                          })
+                        : ListView.builder(
+                            itemCount: filteredImageUrls.length,
+                            itemBuilder: (context, index) {
+                              return GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => ImageViewScreen(
+                                          imageUrl: filteredImageUrls[index]),
+                                    ),
+                                  );
+                                },
+                                child: Card(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 8.0, vertical: 4.0),
+                                  elevation: 4,
+                                  child: Column(
+                                    children: [
+                                      Image.network(filteredImageUrls[index]),
+                                      ListTile(
+                                        title: Text('Image ${index + 1}'),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                filteredImageUrls[index],
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    )
-                  : ListView.builder(
-                      itemCount: filteredImageUrls.length,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ImageViewScreen(imageUrl: filteredImageUrls[index]),
-                              ),
-                            );
-                          },
-                          child: Card(
-                            margin: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Image.network(filteredImageUrls[index]),
-                                ListTile(
-                                  title: Text('Image ${index + 1}'),
-                                  subtitle: Text('Uploaded on ${DateTime.now()}'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+              ),
             ),
           ],
         ),

@@ -65,13 +65,14 @@ class _LoginScreenState extends State<LoginScreen> {
               CustomButton(
                 text: 'Login',
                 onPressed: () async {
+                  final navigator = Navigator.of(context);
                   final user = await widget.authService.signIn(
                     _emailController.text,
                     _passwordController.text,
                   );
-                  if (mounted && user != null) {
-                    Navigator.pushReplacement(
-                      context,
+                  if (!mounted) return;
+                  if (user != null) {
+                    navigator.pushReplacement(
                       MaterialPageRoute(builder: (context) => const HomeScreen()),
                     );
                   }

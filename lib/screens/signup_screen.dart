@@ -45,13 +45,14 @@ class _SignupScreenState extends State<SignupScreen> {
               CustomButton(
                 text: 'Sign Up',
                 onPressed: () async {
+                  final navigator = Navigator.of(context);
                   final user = await _authService.register(
                     _emailController.text,
                     _passwordController.text,
                   );
-                  if (mounted && user != null) {
-                    Navigator.pushReplacement(
-                      context,
+                  if (!mounted) return;
+                  if (user != null) {
+                    navigator.pushReplacement(
                       MaterialPageRoute(builder: (context) => const HomeScreen()),
                     );
                   }

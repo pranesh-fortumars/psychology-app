@@ -31,7 +31,7 @@ class ClarityMindApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.lightTheme, // For now, only light theme
           themeMode: themeProvider.themeMode,
-          home: const LoginScreen(),
+          home: LoginScreen(),
         );
       },
     );
